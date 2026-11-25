@@ -1,0 +1,9 @@
+*.yyc
+*.yydebug
+*.cache
+*.unpacked
+*.win
+*.zip
+*.yymps
+/dist/
+/options/main/options_main.yy
