@@ -1,0 +1,38 @@
+name: Build YYMPS
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup GameMaker Studio 2
+        uses: game-maker-studio/setup@v1
+        with:
+          version: '2023.8'
+          license: ${{ secrets.GMS2_LICENSE }}
+      
+      - name: Build YYMPS
+        run: |
+          GameMakerStudio.exe -build `
+            -project "TD2DR-Discord-RPC.yyp" `
+            -output "./dist/" `
+            -package
+      
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TD2DR-Discord-RPC
+          path: dist/*.yymps
+      
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.yymps
