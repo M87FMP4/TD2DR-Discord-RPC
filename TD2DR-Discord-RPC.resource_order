@@ -1,9 +1,0 @@
-{
-  "FolderOrderSettings":[
-    {"name":"Extensions","order":4,"path":"folders/Extensions.yy",},
-    {"name":"Objects","order":2,"path":"folders/Objects.yy",},
-    {"name":"Scripts","order":3,"path":"folders/Scripts.yy",},
-    {"name":"Helpers","order":1,"path":"folders/Scripts/Helpers.yy",},
-  ],
-  "ResourceOrderSettings":[],
-}
