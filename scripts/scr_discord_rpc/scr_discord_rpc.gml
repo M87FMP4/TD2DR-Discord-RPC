@@ -1,10 +1,9 @@
-///RPC_DEBUG
 function rpc_log(_msg)
 {
-    if (RPC_DEBUG) show_debug_message(_msg);
+    if (RPC_DEBUG)
+		show_debug_message(_msg);
 }
 
-///Unix time
 function rpc_unix_now()
 {
     var _tz = date_get_timezone();
@@ -14,21 +13,19 @@ function rpc_unix_now()
     return _t;
 }
 
-///Seconds -> M:SS
 function rpc_fmt_time(_sec)
 {
     _sec = max(0, floor(real(_sec)));
     return string(_sec div 60) + ":" + ((_sec mod 60 < 10) ? "0" : "") + string(_sec mod 60);
 }
 
-///Results: find my own row (server types: 0 exe, 1 demon, 2 dead, 3 alive, 4 escaped)
 function rpc_results_find_me(_is_exe, _state = 0, _was_dead = false)
 {
     var _n = instance_number(obj_results_icon);
     var _c = global.character;
-    var _hit  = [noone, noone, noone, noone, noone]; 
+    var _hit = [noone, noone, noone, noone, noone]; 
     var _last = [noone, noone, noone, noone, noone]; 
-    var _cnt  = [0, 0, 0, 0, 0];                   
+    var _cnt = [0, 0, 0, 0, 0];                   
     
     for (var i = 0; i < _n; i++)
     {
@@ -47,19 +44,25 @@ function rpc_results_find_me(_is_exe, _state = 0, _was_dead = false)
         _last[_t] = _r;
         
         var _frame_ok;
-        if (_t == 2)      _frame_ok = (_r.frame >= 6 + _c * 7 && _r.frame < 13 + _c * 7);
-        else if (_t == 3) _frame_ok = (_r.frame == 2 + _c);
-        else              _frame_ok = (_r.frame == _c);
+        if (_t == 2)
+			_frame_ok = (_r.frame >= 6 + _c * 7 && _r.frame < 13 + _c * 7);
+        else if (_t == 3)
+			_frame_ok = (_r.frame == 2 + _c);
+        else
+			_frame_ok = (_r.frame == _c);
         
         if (_frame_ok && _hit[_t] == noone) _hit[_t] = _r;
     }
     
-    if (_is_exe) return noone;
+    if (_is_exe)
+		return noone;
     
     var _g1 = _was_dead ? 1 : 3;
     var _g2 = _was_dead ? 2 : 4;
     
-    if (_cnt[_g1] + _cnt[_g2] == 1) return (_cnt[_g1] == 1) ? _last[_g1] : _last[_g2];
+    if (_cnt[_g1] + _cnt[_g2] == 1)
+		return (_cnt[_g1] == 1) ? _last[_g1] : _last[_g2];
+
     var _order = _was_dead ? ((_state == 2) ? [1, 2, 3, 4] : [2, 1, 3, 4]) : [3, 4, 2, 1];
     for (var k = 0; k < 4; k++)
     {
@@ -76,40 +79,66 @@ function rpc_my_character()
     {
         switch (global.exeCharacter)
         {
-            case EXE_ORIGINAL: return { image: "exe",       name: "Sonic.exe" };
-            case EXE_CHAOS:    return { image: "napochaos", name: "Chaos" };
-            case EXE_EXETIOR:  return { image: "exetior",   name: "Exetior" };
-            case EXE_EXELLER:  return { image: "exeller",   name: "Exeller" };
-            default:           return { image: "hander",    name: "Hander" };
+            case EXE_ORIGINAL:
+				return { image: "exe", name: "Sonic.exe" };
+
+            case EXE_CHAOS:
+				return { image: "napochaos", name: "Chaos" };
+
+            case EXE_EXETIOR:
+				return { image: "exetior", name: "Exetior" };
+
+            case EXE_EXELLER:
+				return { image: "exeller", name: "Exeller" };
+
+            default:
+				return { image: "hander", name: "Hander" };
         }
     }
     
     switch (global.character)
     {
-        case CHARACTER_TAILS:  return { image: "tails", name: "Tails" };
-        case CHARACTER_KNUX:   return { image: "knux",  name: "Knuckles" };
-        case CHARACTER_EGGMAN: return { image: "egg",   name: "Eggman" };
-        case CHARACTER_AMY:    return { image: "amy",   name: "Amy" };
-        case CHARACTER_CREAM:  return { image: "cream", name: "Cream" };
-        case CHARACTER_SALLY:  return { image: "sally", name: "Sally" };
-        default:               return { image: "unknow", name: "Unknown" };
+        case CHARACTER_TAILS:
+			return { image: "tails", name: "Tails" };
+
+        case CHARACTER_KNUX:
+			return { image: "knux",  name: "Knuckles" };
+
+        case CHARACTER_EGGMAN:
+			return { image: "egg",   name: "Eggman" };
+
+        case CHARACTER_AMY:
+			return { image: "amy",   name: "Amy" };
+
+        case CHARACTER_CREAM:
+			return { image: "cream", name: "Cream" };
+
+        case CHARACTER_SALLY:
+			return { image: "sally", name: "Sally" };
+
+        default:
+			return { image: "unknow", name: "Unknown" };
     }
 }
 
-///Character in lobby
 function rpc_select_character(_idx, _is_exe)
 {
     var _img  = _is_exe ? ["unknow", "exe", "napochaos", "exetior", "exeller"] : ["unknow", "tails", "knux", "egg", "amy", "cream", "sally"]; 
     var _name = _is_exe ? ["Unknown", "Sonic.exe", "Chaos", "Exetior", "Exeller"] : ["Unknown", "Tails", "Knuckles", "Eggman", "Amy", "Cream", "Sally"];
     
-    if (_idx < 1 || _idx >= array_length(_img)) _idx = 0;
+    if (_idx < 1 || _idx >= array_length(_img))
+		_idx = 0;
+
     return { image: _img[_idx], name: _name[_idx] };
 }
 
 function rpc_state_icon(_base, _state)
 {
-    if (_state < 1 || _state > 3) return _base;
-    if (!array_contains(["tails", "knux", "egg", "amy", "cream", "sally"], _base)) return _base;
+    if (_state < 1 || _state > 3)
+		return _base;
+
+    if (!array_contains(["tails", "knux", "egg", "amy", "cream", "sally"], _base))
+		return _base;
     
     var _suffix = ["dead", "demon", "esc"];
     return _base + _suffix[_state - 1];
@@ -126,20 +155,19 @@ function rpc_my_round_state()
     if (!instance_exists(global.player)) return 0;
     
     var _p = global.player;
-    
-    // Demon
-    if (_p.revivalTimes >= 2) return 2;
-    
-    //Alive
-    if (!_p.isDead) return 0;
-    
-    // Dead
-    if (_p.deadTimer <= 0) return 1;
+
+    if (_p.revivalTimes >= 2)
+		return 2;
+
+    if (!_p.isDead)
+		return 0;
+
+    if (_p.deadTimer <= 0)
+		return 1;
     
     return 0;
 }
 
-///Maps (name, image)
 function rpc_level_info(_group)
 {
     static _maps = {
@@ -167,11 +195,12 @@ function rpc_level_info(_group)
     };
     
     var _m = _maps[$ _group];
-    if (is_undefined(_m)) return { name: _group, image: "" };
+    if (is_undefined(_m))
+		return { name: _group, image: "" };
+
     return { name: _m[0], image: _m[1] };
 }
 
-///Map names in waiting
 function rpc_wait_map_name(_inst)
 {
     if (!variable_instance_exists(_inst, "finalStr") || !is_string(_inst.finalStr)) return "";
@@ -192,7 +221,8 @@ function rpc_wait_map_name(_inst)
     for (var k = 0; k < array_length(global.levels); k++)
     {
         var _nm = rpc_level_info(global.levels[k].group).name;
-        if (string_length(_nm) > string_length(_best) && string_pos(string_lower(_nm), _s) > 0) _best = _nm;
+        if (string_length(_nm) > string_length(_best) && string_pos(string_lower(_nm), _s) > 0)
+			_best = _nm;
     }
     if (_best != "") return _best;
     
@@ -211,7 +241,6 @@ function rpc_wait_map_name(_inst)
     return _out;
 }
 
-///Waiting room data
 function rpc_waiting_info(_want_map)
 {
     var _info = { left: -1, players: 0, map: "" };
@@ -222,9 +251,9 @@ function rpc_waiting_info(_want_map)
     if (_w.draw_clock && is_real(_w.time_minutes) && is_real(_w.time_seconds))
         _info.left = _w.time_minutes * 60 + _w.time_seconds;
     
-    if (_want_map) _info.map = rpc_wait_map_name(_w);
+    if (_want_map)
+		_info.map = rpc_wait_map_name(_w);
     
-    //Number of players
     try
     {
         var _pm = _w.players;
@@ -232,7 +261,6 @@ function rpc_waiting_info(_want_map)
         {
             _info.players = ds_map_size(_pm);
             
-            //Consider ourselves
             if (instance_exists(obj_netclient) && !ds_map_exists(_pm, obj_netclient.nid))
                 _info.players++;
         }
@@ -245,31 +273,37 @@ function rpc_waiting_info(_want_map)
     return _info;
 }
 
-///Stats
 function rpc_results_text(_me)
 {
     var _s;
     
-    //Exe (0) and demon (1) use the Exe columns
     if (_me.type <= 1)
     {
         _s = "Kills: " + string(_me.kills) + " | Damage: " + string(_me.damage) + " | Rings Destroyed: " + string(_me.rings) + " | Stunned: " + string(_me.stun_time) + "s";
-        if (_me.type == 1) _s += " | Life " + rpc_fmt_time(_me.surv_time);
+        if (_me.type == 1)
+			_s += " | Life " + rpc_fmt_time(_me.surv_time);
+
         return _s;
     }
     
-    //Dead (2), alive (3), escaped (4) use the survivor columns
     _s = "Life " + rpc_fmt_time(_me.surv_time) + " | Danger " + rpc_fmt_time(_me.danger_time) + " | Rings " + string(_me.rings);
-    if (_me.hp_restored > 0)  _s += " | Healed " + string(_me.hp_restored);
-    if (_me.damage_taken > 0) _s += " | Dmg Taken " + string(_me.damage_taken);
+    if (_me.hp_restored > 0)
+		_s += " | Healed " + string(_me.hp_restored);
+
+    if (_me.damage_taken > 0)
+		_s += " | Dmg Taken " + string(_me.damage_taken);
+
     return _s + " | Stuns " + string(_me.stuns);
 }
 
-///Tags (Sudden Death / Chase)
 function rpc_decorate(_s, _tags, _ach)
 {
-    if (_tags != "") _s = (_s == "") ? _tags : (_s + " - " + _tags);
-    if (_ach)        _s = string_trim(_s + " (Achievement Unlocked)");
+    if (_tags != "")
+		_s = (_s == "") ? _tags : (_s + " - " + _tags);\
+
+    if (_ach)
+		_s = string_trim(_s + " (Achievement Unlocked)");
+
     return _s;
 }
 
@@ -293,7 +327,6 @@ function scr_discord_rpc()
     }
 }
 
-///Main Rich Presence update
 function rpc_update()
 {
     static _res_enter_ms = -1; //time when the results room was entered
@@ -302,9 +335,9 @@ function rpc_update()
     static _played_round = false; //round room (not just waiting)
     static _last_row_log = "";
     
-    if (!global.discord_initialized) exit;
-    
-    //Settings
+    if (!global.discord_initialized)
+		exit;
+
     var CHECK_INTERVAL_MS = 200;
     var MINOR_INTERVAL_MS = 20000;
     var DRIFT_LIMIT = 4;
@@ -316,12 +349,16 @@ function rpc_update()
     var WAIT_MAP_ENABLED = true; //map name in waiting
     var RESULTS_STATS_ENABLED = true;
     
-    if (current_time < global.rpc_next_check_ms) exit;
+    if (current_time < global.rpc_next_check_ms)
+		exit;
+
     global.rpc_next_check_ms = current_time + CHECK_INTERVAL_MS;
     
     var _ms = current_time;
     var _now = rpc_unix_now();
-    if (room != room_results) _res_enter_ms = -1;
+
+    if (room != room_results)
+		_res_enter_ms = -1;
     
     rpc_run_pending_join();
     
@@ -338,34 +375,36 @@ function rpc_update()
     var timer_left = 0;
     var timer_kind = 0;
     var phase_key = -1;
-    var expect_timer = false; //a countdown is expected here, so never fall back to the "elapsed" timer
+    var expect_timer = false;
     
     var party_size = 0;
     var party_max = 0;
     var players_count = 0;
-    var show_players = false; //fill players_count / party from total_players
+    var show_players = false;
     
-    //Character side
     var _mc = rpc_my_character();
     var is_exe = (global.character == CHARACTER_EXE);
     var _chase = (instance_exists(obj_level) && obj_level.state == 1);
     
-    //Players
     var _connected = (instance_exists(obj_netclient) && obj_netclient.isConnected);
-    if (!_connected) global.rpc_players_cache = 1; // not on a server = forget the old count
+    if (!_connected)
+		global.rpc_players_cache = 1;
     
     var total_players = 1;
     if (instance_exists(obj_netclient))
     {
         total_players = ds_map_size(obj_netclient.players);
-        if (obj_netclient.nid != -1) total_players += 1;
-        if (total_players <= 0) total_players = 1;
+        if (obj_netclient.nid != -1)
+			total_players += 1;
+
+        if (total_players <= 0)
+			total_players = 1;
     }
     
     var _wait = { left: -1, players: 0, map: "" };
-    if (room == room_waiting) _wait = rpc_waiting_info(WAIT_MAP_ENABLED);
+    if (room == room_waiting)
+		_wait = rpc_waiting_info(WAIT_MAP_ENABLED);
     
-    //Player count
     if (room == room_waiting && _wait.players > 0)
     {
         total_players = _wait.players;
@@ -373,7 +412,8 @@ function rpc_update()
     }
     else if (room == room_results || room == room_waiting)
     {
-        if (total_players > 1) global.rpc_players_cache = max(global.rpc_players_cache, total_players);
+        if (total_players > 1)
+			global.rpc_players_cache = max(global.rpc_players_cache, total_players);
         else total_players = max(1, global.rpc_players_cache);
     }
     else
@@ -397,14 +437,12 @@ function rpc_update()
     {
         var is_level = false;
         
-        //Running round
         for (var i = 0; i < array_length(global.levels); i++)
         {
             if (room != global.levels[i].rid) continue;
             is_level = true;
             _played_round = true;
             
-            //Round timer
             if (!(instance_exists(obj_netclient) && obj_netclient.gameEnds))
             {
                 expect_timer = true;
@@ -421,20 +459,19 @@ function rpc_update()
             var _lv = rpc_level_info(global.levels[i].group);
             var level_name = _lv.name;
             var level_image = _lv.image;
-            
-            //dead/demon icons (results)
             var character_image = _mc.image;
             var character_name = _mc.name;
             _last_round_state = 0;
             if (!is_exe)
             {
                 _last_round_state = rpc_my_round_state();
-                if (instance_exists(global.player)) _last_was_dead = (global.player.isDead || _last_round_state != 0);
+                if (instance_exists(global.player))
+					_last_was_dead = (global.player.isDead || _last_round_state != 0);
+
                 character_image = rpc_state_icon(character_image, _last_round_state);
                 character_name += rpc_state_label(_last_round_state);
             }
             
-            //Puppets accurate player count
             var _pup = instance_number(obj_player_puppet) + 1;
             if (instance_exists(obj_netclient) && _pup > total_players)
             {
@@ -446,7 +483,6 @@ function rpc_update()
             party_size = clamp(total_players, 1, PLAYERS_LIMIT);
             party_max = PLAYERS_LIMIT;
             
-            //Map specifics
             var _note = "";
             var _cnt_name = "";
             var _cnt_val = 0;
@@ -499,14 +535,16 @@ function rpc_update()
                     break;
                 
                 case "Not Perfect":
-                    if (instance_exists(obj_np_background) && obj_np_background.bigrig) level_image = "npchase";
+                    if (instance_exists(obj_np_background) && obj_np_background.bigrig)
+						level_image = "npchase";
                     break;
                 
                 case "Volcano Valley":
                     var _vases_left = 0;
                     with (obj_vv_vase)
                     {
-                        if (visible) _vases_left++;
+                        if (visible)
+							_vases_left++;
                     }
                     _cnt_name = "Vases";
                     _cnt_max = 14;
@@ -514,7 +552,8 @@ function rpc_update()
                     break;
                 
                 case "Torture Cave":
-                    if (_chase) level_image = "tcooh";
+                    if (_chase)
+						level_image = "tcooh";
                     break;
                 
                 case "Mystic Wood":
@@ -527,15 +566,18 @@ function rpc_update()
                 
                 case "Echidna Ruins":
                     var _crystal = (instance_exists(obj_marijuna_crystalcontroller) && obj_marijuna_crystalcontroller.size > 0);
-                    if (_crystal) _note = " (Crystal Effect)";
+                    if (_crystal)
+						_note = " (Crystal Effect)";
                     
-                    if (_crystal && _chase) level_image = "mjstaticeffect";
-                    else if (_crystal)      level_image = "mjceffect";
-                    else if (_chase)        level_image = "mjstatic";
+                    if (_crystal && _chase)
+						level_image = "mjstaticeffect";
+                    else if (_crystal)
+						level_image = "mjceffect";
+                    else if (_chase)
+						level_image = "mjstatic";
                     break;
             }
             
-            //Counter (shards / vases)
             if (_cnt_max > 0)
             {
                 if (COUNTER_AS_PARTY && _cnt_val > 0)
@@ -554,8 +596,11 @@ function rpc_update()
             var _role = is_exe ? "Murdering" : "Surviving";
 			if (!is_exe)
 			{
-			    if (_last_round_state == 2)      _role = "Hunting As Demon";
-			    else if (_last_round_state == 1) _role = "Spectating";
+			    if (_last_round_state == 2)
+					_role = "Hunting As Demon";
+
+			    else if (_last_round_state == 1)
+					_role = "Spectating";
 			}
 			state_text = _role + state_suffix;
             large_image = level_image;
@@ -565,10 +610,8 @@ function rpc_update()
             break;
         }
         
-        //Lobby phases and other rooms
         if (!is_level)
         {
-            //Forget the previous round
             if (room != room_results)
             {
                 _last_round_state = 0;
@@ -636,7 +679,9 @@ function rpc_update()
                         break;
                     
                     case room_results:
-                        if (_res_enter_ms < 0) _res_enter_ms = _ms;
+                        if (_res_enter_ms < 0)
+							_res_enter_ms = _ms;
+
                         var _res_age = _ms - _res_enter_ms;
                         
                         show_players = true;
@@ -646,16 +691,34 @@ function rpc_update()
                         
                         switch (instance_exists(obj_results) ? obj_results.result : -1)
                         {
-                            case 0: state_text = "Exe Killed Everyone"; details_text = "Victory for Exe"; large_image = "resultsexe"; large_text = "Exe Wins"; break;
-                            case 1: state_text = "Survivors Escaped"; details_text = "Victory for Survivors"; large_image = "resultssurvs"; large_text = "Survivors Win"; break;
-                            case 2: state_text = "Time Over"; details_text = "Nobody escaped"; large_image = "resultstimeov"; large_text = "Time Over"; break;
+                            case 0:
+								state_text = "Exe Killed Everyone";
+								details_text = "Victory for Exe";
+								large_image = "resultsexe";
+								large_text = "Exe Wins";
+								break;
+
+                            case 1:
+								state_text = "Survivors Escaped";
+								details_text = "Victory for Survivors";
+								large_image = "resultssurvs";
+								large_text = "Survivors Win";
+								break;
+
+                            case 2:
+								state_text = "Time Over";
+								details_text = "Nobody escaped";
+								large_image = "resultstimeov";
+								large_text = "Time Over";
+								break;
                         }
                         
                         if (RESULTS_STATS_ENABLED && (_played_round || _last_round_state != 0 || _last_was_dead))
                         {
                             var _me = rpc_results_find_me(is_exe, _last_round_state, _last_was_dead);
                             
-                            if (_res_age < 1500 || (_res_age < 4000 && !instance_exists(_me))) exit;
+                            if (_res_age < 1500 || (_res_age < 4000 && !instance_exists(_me)))
+								exit;
                             
                             var _won_surv = (instance_exists(obj_results) && obj_results.result == 1);
                             var _rs = is_exe ? 0 : _last_round_state;
@@ -664,10 +727,21 @@ function rpc_update()
                             {
                                 switch (_me.type)
                                 {
-                                    case 1: _rs = 2; break;
-                                    case 2: _rs = 1; break;
-                                    case 4: _rs = 3; break;
-                                    case 3: _rs = _won_surv ? 3 : 0; break;
+                                    case 1:
+										_rs = 2;
+										break;
+
+                                    case 2:
+										_rs = 1;
+										break;
+
+                                    case 4:
+										_rs = 3;
+										break;
+
+                                    case 3:
+										_rs = _won_surv ? 3 : 0;
+										break;
                                 }
                             }
                             
@@ -676,9 +750,7 @@ function rpc_update()
                             
                             if (instance_exists(_me)) details_text = rpc_results_text(_me);
                             
-                            //Debug
-                            var _row_log = string(_res_enter_ms)
-                                + "|" + (instance_exists(_me) ? (string(_me.type) + "/" + string(_me.frame)) : "none");
+                            var _row_log = string(_res_enter_ms) + "|" + (instance_exists(_me) ? (string(_me.type) + "/" + string(_me.frame)) : "none");
                             if (_row_log != _last_row_log)
                             {
                                 _last_row_log = _row_log;
@@ -695,7 +767,6 @@ function rpc_update()
                         }
                         else if (details_text == "")
                         {
-                            // Joined from waiting = no personal stats
                             details_text = "Results";
                         }
                         break;
@@ -749,23 +820,29 @@ function rpc_update()
         timer_kind = 4;
         timer_left = _wait.left;
     }
-    if (room == room_waiting) expect_timer = true;
+
+    if (room == room_waiting)
+		expect_timer = true;
     
     if (players_count > PLAYERS_LIMIT)
     {
         var _unl = "(Unlimited: " + string(players_count) + " players)";
-        if (details_text == "" && details_counter == "") details_counter = _unl;
+        if (details_text == "" && details_counter == "")
+			details_counter = _unl;
+
         else details_counter += " " + _unl;
     }
     
-    // Vote / character select countdown
     if (phase_key != global.rpc_phase_key)
     {
         global.rpc_phase_key = phase_key;
         
-        if (phase_key == 1)      global.rpc_phase_end_ts = _now + VOTE_SECONDS;
-        else if (phase_key >= 2) global.rpc_phase_end_ts = _now + CHAR_SECONDS;
-        else                     global.rpc_phase_end_ts = 0;
+        if (phase_key == 1)
+			global.rpc_phase_end_ts = _now + VOTE_SECONDS;
+        else if (phase_key >= 2)
+			global.rpc_phase_end_ts = _now + CHAR_SECONDS;
+        else
+			global.rpc_phase_end_ts = 0;
     }
     
     if (phase_key != -1)
@@ -782,20 +859,19 @@ function rpc_update()
     }
     
     var tags = instance_exists(obj_suddendeath) ? "Sudden Death" : "";
-    if (_chase) tags = (tags == "") ? "Chase" : (tags + " - Chase");
+    if (_chase)
+		tags = (tags == "") ? "Chase" : (tags + " - Chase");
     
     var has_ach = (instance_exists(obj_achivements) && array_length(obj_achivements.changed) > 0 && obj_achivements.alarm[2] > 0);
     
     var details_major = rpc_decorate(details_text, tags, has_ach);
     details_text = rpc_decorate(details_text + details_counter, tags, has_ach);
     
-    //Discord limits
     state_text = string_copy(state_text, 1, 128);
     details_text = string_copy(details_text, 1, 128);
     if (string_length(small_text) == 1) small_text = "Unknown";
     if (string_length(large_text) == 1) large_text = "Unknown";
     
-    //Join secret and party id
     var _join = rpc_make_join(_connected, party_size);
     var join_secret = _join.secret;
     var party_id = _join.party;
@@ -811,22 +887,27 @@ function rpc_update()
     
     if (_major_changed || (_minor_changed && _minor_ready))
     {
-        global.rpc_major_sig    = major_sig;
-        global.rpc_minor_sig    = minor_sig;
-        global.rpc_end_ts       = _end_ts;
+        global.rpc_major_sig = major_sig;
+        global.rpc_minor_sig = minor_sig;
+        global.rpc_end_ts = _end_ts;
         global.rpc_last_send_ms = _ms;
         
         rpc_log("RPC | " + room_get_name(room) + " | players=" + string(party_size) + " | timer=" + (has_timer ? string(timer_left) : (expect_timer ? "wait" : "-")) + " | " + large_image + " / " + small_image + " | '" + small_text + "'" + " | secret='" + join_secret + "'");
         
-        if (has_timer)         np_setpresence_timestamps(_now, _end_ts, true); //"XX:XX left"
-        else if (expect_timer) np_setpresence_timestamps(0, 0, false); //countdown expected but not known yet
-        else                   np_setpresence_timestamps(global.session_start_time, 0, false); //"XX:XX elapsed"
+        if (has_timer)
+			np_setpresence_timestamps(_now, _end_ts, true); //"XX:XX left"
+        else if (expect_timer)
+			np_setpresence_timestamps(0, 0, false);
+        else
+			np_setpresence_timestamps(global.session_start_time, 0, false); //"XX:XX elapsed"
         
-        if (party_size > 0 && party_max > 0) np_setpresence_partyparams(party_size, party_max, party_id, 1);
-        else                                 np_setpresence_partyparams(0, 0, "", 0);
+        if (party_size > 0 && party_max > 0)
+			np_setpresence_partyparams(party_size, party_max, party_id, 1);
+        else
+			np_setpresence_partyparams(0, 0, "", 0);
+
         np_setpresence_secrets("", "", join_secret);
         
-        //The button and the join secret are incompatible (error 5005)
         var _no_join = (join_secret == "");
         np_setpresence_buttons(0, _no_join ? BUTTON_LABEL : "", _no_join ? BUTTON_URL : "");
         np_setpresence_buttons(1, "", "");
