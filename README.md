@@ -2,7 +2,7 @@
 Made by FakerNull0 and Assasin4568
 
 Using:
-- [Neko Presence (NEED INSTALL LATEST RELEASE VERSION)](https://github.com/nkrapivin/NekoPresence) 
+- [Neko Presence (Latest Release Version)](https://github.com/nkrapivin/NekoPresence) 
 - [disaster2d-oss](https://github.com/teamexeempire/disaster2d-oss)
 
 
